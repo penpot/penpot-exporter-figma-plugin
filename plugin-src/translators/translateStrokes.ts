@@ -104,7 +104,8 @@ const translateStrokeWeight = (
   );
 };
 
-// Penpot keeps `strokeWidth` as the fallback for renderers without per-side support
+// Penpot derives per-side mode from the four widths and keeps `strokeWidth` as the fallback
+// for renderers without per-side support
 const translateStrokeSides = (
   node: MinimalStrokesMixin | (MinimalStrokesMixin & IndividualStrokesMixin)
 ): Stroke => {
@@ -113,7 +114,6 @@ const translateStrokeSides = (
   }
 
   return {
-    strokePerSide: true,
     strokeWidthTop: node.strokeTopWeight,
     strokeWidthRight: node.strokeRightWeight,
     strokeWidthBottom: node.strokeBottomWeight,
