@@ -84,4 +84,32 @@ describe('translateStrokes', () => {
       expect(stroke).not.toHaveProperty('strokePerSide');
     }
   );
+
+  it.each([
+    [
+      'top',
+      { strokeTopWeight: 6, strokeRightWeight: 1, strokeBottomWeight: 3, strokeLeftWeight: 2 }
+    ],
+    [
+      'right',
+      { strokeTopWeight: 1, strokeRightWeight: 6, strokeBottomWeight: 3, strokeLeftWeight: 2 }
+    ],
+    [
+      'left',
+      { strokeTopWeight: 1, strokeRightWeight: 2, strokeBottomWeight: 3, strokeLeftWeight: 6 }
+    ]
+  ])(
+    'should use the largest side as the uniform width when the %s side is the widest',
+    (_, sides) => {
+      const [stroke] = translateStrokes(createNode({ strokeWeight: mixed, ...sides }));
+
+      expect(stroke.strokeWidth).toBe(6);
+      expect(stroke).toMatchObject({
+        strokeWidthTop: sides.strokeTopWeight,
+        strokeWidthRight: sides.strokeRightWeight,
+        strokeWidthBottom: sides.strokeBottomWeight,
+        strokeWidthLeft: sides.strokeLeftWeight
+      });
+    }
+  );
 });
