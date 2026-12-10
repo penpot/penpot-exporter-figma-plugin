@@ -85,6 +85,32 @@ describe('translateStrokes', () => {
     }
   );
 
+  it('should keep the side widths without the flag on every stroke paint of the node', () => {
+    const strokes = translateStrokes(
+      createNode({
+        strokes: [solidStroke, { ...solidStroke, color: { r: 1, g: 0, b: 0 } }],
+        strokeWeight: mixed,
+        strokeTopWeight: 0,
+        strokeRightWeight: 1,
+        strokeBottomWeight: 4,
+        strokeLeftWeight: 2
+      })
+    );
+
+    expect(strokes).toHaveLength(2);
+    expect(strokes.map(stroke => stroke.strokeColor)).toEqual(['#ff0000', '#000000']);
+    for (const stroke of strokes) {
+      expect(stroke).toMatchObject({
+        strokeWidth: 4,
+        strokeWidthTop: 0,
+        strokeWidthRight: 1,
+        strokeWidthBottom: 4,
+        strokeWidthLeft: 2
+      });
+      expect(stroke).not.toHaveProperty('strokePerSide');
+    }
+  });
+
   it.each([
     [
       'top',
