@@ -1,5 +1,18 @@
 # penpot-exporter
 
+## 0.26.4
+
+### Patch Changes
+
+- [#482](https://github.com/penpot/penpot-exporter-figma-plugin/pull/482)
+  [`a26e7b5`](https://github.com/penpot/penpot-exporter-figma-plugin/commit/a26e7b5fdd8dedb63d63361b816278ec15129d0f)
+  Thanks [@SpykeRel04D](https://github.com/SpykeRel04D)! - Stop writing the `strokePerSide` flag on
+  strokes with a different width per side; the four side widths are still exported, and Penpot 2.19+
+  derives the per-side mode from them. On self-hosted Penpot 2.18.x, these strokes still import with
+  their four side widths, but the canvas and Inspect show the uniform `strokeWidth` (the largest
+  side) on every edge. Upgrading to 2.19 keeps the stored side widths, and from then on they are
+  drawn per side.
+
 ## 0.26.3
 
 ### Patch Changes
