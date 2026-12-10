@@ -26,7 +26,8 @@ describe('translateStrokes', () => {
     const [stroke] = translateStrokes(createNode());
 
     expect(stroke.strokeWidth).toBe(2);
-    expect(stroke.strokePerSide).toBeUndefined();
+    expect(stroke).not.toHaveProperty('strokeWidthTop');
+    expect(stroke).not.toHaveProperty('strokePerSide');
   });
 
   it('should export the width of each side when they differ', () => {
@@ -42,11 +43,11 @@ describe('translateStrokes', () => {
 
     expect(stroke).toMatchObject({
       strokeWidth: 4,
-      strokePerSide: true,
       strokeWidthTop: 0,
       strokeWidthRight: 1,
       strokeWidthBottom: 4,
       strokeWidthLeft: 2
     });
+    expect(stroke).not.toHaveProperty('strokePerSide');
   });
 });

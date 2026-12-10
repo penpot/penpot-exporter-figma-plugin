@@ -9,7 +9,6 @@ export type Stroke = {
   strokeOpacity?: number;
   strokeStyle?: 'solid' | 'dotted' | 'dashed' | 'mixed' | 'none' | 'svg';
   strokeWidth?: number;
-  strokePerSide?: boolean;
   strokeWidthTop?: number;
   strokeWidthRight?: number;
   strokeWidthBottom?: number;
