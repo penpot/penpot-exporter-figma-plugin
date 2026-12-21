@@ -31,16 +31,15 @@ vi.mock('@plugin/transformers/partials', async () => ({
   })
 }));
 
-vi.mock('@plugin/translators/vectors', () => ({
-  translateCommands: (): string => 'M 0 0',
-  translateWindingRule: (): string => 'nonzero'
-}));
-
 const createVectorNode = (overrides: Partial<VectorNode> = {}): VectorNode => {
   return {
     id: '1:1',
     name: 'Vector',
     type: 'VECTOR',
+    absoluteTransform: [
+      [1, 0, 0],
+      [0, 1, 0]
+    ],
     strokes: [],
     fills: [],
     fillGeometry: [],
@@ -72,6 +71,38 @@ describe('vector geometry regression', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  const roundedNode = (overrides: Partial<VectorNode> = {}): VectorNode =>
+    createVectorNode({
+      vectorNetwork: {
+        vertices: [
+          { x: 0, y: 0, cornerRadius: 2 },
+          { x: 10, y: 0 },
+          { x: 0, y: 10 }
+        ],
+        segments: [],
+        regions: [{ windingRule: 'NONZERO', loops: [[0, 1, 2]] }]
+      },
+      vectorPaths: [{ data: 'M0 0 L10 0 L0 10 Z', windingRule: 'NONZERO' }],
+      fillGeometry: [{ data: 'M0 2 C0 1 1 0 2 0 L10 0 L0 10 Z', windingRule: 'NONZERO' }],
+      ...overrides
+    });
+
+  it('exports the visible rounded contour once for a single filled region', () => {
+    const paths = transformVectorPaths(roundedNode());
+    expect(paths).toHaveLength(1);
+    expect(paths[0].content).toContain('C 0 1, 1 0, 2 0');
+  });
+
+  it('keeps the original path for stroked vectors', () => {
+    const node = roundedNode({ strokes: [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 } }] });
+    expect(transformVectorPaths(node)[0].content).toBe('M 0 0 L 10 0 L 0 10 Z');
+  });
+
+  it('keeps the original path if the rounded contour is invalid', () => {
+    const node = roundedNode({ fillGeometry: [{ data: 'M nan 0', windingRule: 'NONZERO' }] });
+    expect(transformVectorPaths(node)[0].content).toBe('M 0 0 L 10 0 L 0 10 Z');
   });
 
   it('skips invalid fillGeometry path data without crashing export', () => {
