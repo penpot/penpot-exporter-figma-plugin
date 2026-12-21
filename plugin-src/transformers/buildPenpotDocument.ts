@@ -5,6 +5,7 @@ import {
   components,
   degradedLayers,
   externalLibraries,
+  imageVariants,
   missingFonts,
   missingPageIds
 } from '@plugin/libraries';
@@ -23,6 +24,7 @@ export const buildPenpotDocument = async (
   return {
     name,
     children,
+    imageVariants: toObject(imageVariants),
     paintStyles,
     textStyles,
     tokens: undefined,

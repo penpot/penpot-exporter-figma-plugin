@@ -8,7 +8,7 @@ import { rgbToHex } from '@plugin/utils';
 
 import type { Fill } from '@ui/lib/types/utils/fill';
 
-export const translateFill = (fill: Paint): Fill | undefined => {
+export const translateFill = (fill: Paint, aspect?: number): Fill | undefined => {
   switch (fill.type) {
     case 'SOLID':
       return translateSolidFill(fill);
@@ -17,21 +17,22 @@ export const translateFill = (fill: Paint): Fill | undefined => {
     case 'GRADIENT_RADIAL':
       return translateGradientRadialFill(fill);
     case 'IMAGE':
-      return translateImageFill(fill);
+      return translateImageFill(fill, aspect);
   }
 
   console.warn(`Unsupported fill type: ${fill.type}`);
 };
 
 export const translateFills = (
-  fills: readonly Paint[] | typeof figma.mixed | undefined
+  fills: readonly Paint[] | typeof figma.mixed | undefined,
+  aspect?: number
 ): Fill[] => {
   if (fills === undefined || fills === figma.mixed) return [];
 
   const penpotFills: Fill[] = [];
 
   for (const fill of fills) {
-    const penpotFill = translateFill(fill);
+    const penpotFill = translateFill(fill, aspect);
 
     if (penpotFill) {
       penpotFills.push(penpotFill);

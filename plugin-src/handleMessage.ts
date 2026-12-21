@@ -5,6 +5,7 @@ import {
   components,
   degradedLayers,
   externalLibraries,
+  imageVariants,
   images,
   missingFonts,
   missingPageIds,
@@ -104,6 +105,7 @@ export const handleRetryMessage = async (): Promise<void> => {
     paintStyles.clear();
     overrides.clear();
     images.clear();
+    imageVariants.clear();
     components.clear();
     componentProperties.clear();
     variantProperties.clear();

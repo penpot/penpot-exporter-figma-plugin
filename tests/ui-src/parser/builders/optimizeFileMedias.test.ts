@@ -111,3 +111,38 @@ describe('optimizeFileMedias — decoded pixel release', () => {
     ).rejects.toThrow('media failed');
   });
 });
+
+it('registers the original and each custom crop separately', async () => {
+  setupCanvasStubs();
+  images.clear();
+  const setTransform = vi.fn();
+  const drawImage = vi.fn();
+  const context = {
+    addFileMedia: vi.fn().mockResolvedValueOnce('full').mockResolvedValueOnce('cropped')
+  } as unknown as PenpotContext;
+  convertToBlob = async (): Promise<Blob> => new Blob(['webp']);
+  const canvas = vi
+    .spyOn(OffscreenCanvasStub.prototype, 'getContext')
+    .mockReturnValue({ drawImage, setTransform } as { drawImage: () => void });
+  try {
+    await optimizeFileMedias(context, [['hash', new Uint8Array([1])]], 1, {
+      hash: {
+        hash: null,
+        detail: [
+          [0.5, 0, 0.2],
+          [0, 0.25, 0.4]
+        ]
+      }
+    });
+    expect(setTransform).toHaveBeenCalledTimes(1);
+    expect(setTransform.mock.calls[0].map(n => n || 0)).toEqual([1, 0, 0, 1, -2, -8]);
+    expect(images.get('hash')).toBe('full');
+    expect(images.get('detail')).toBe('cropped');
+    expect(context.addFileMedia).toHaveBeenCalledWith(
+      { name: 'detail', width: 5, height: 5 },
+      expect.any(Blob)
+    );
+  } finally {
+    canvas.mockRestore();
+  }
+});
