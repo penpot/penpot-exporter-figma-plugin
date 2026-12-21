@@ -7,6 +7,14 @@ import type { TextStyle } from '@ui/lib/types/shapes/textShape';
 
 export type FillsLike = Pick<MinimalFillsMixin, 'fills' | 'fillStyleId'>;
 
+const imageAspect = (node: object): number | undefined => {
+  if (!('width' in node && 'height' in node)) return;
+  const { width, height } = node;
+  if (typeof width !== 'number' || typeof height !== 'number' || width <= 0 || height <= 0) return;
+  const aspect = width / height;
+  return Number.isFinite(aspect) && aspect > 0 ? aspect : undefined;
+};
+
 export const transformFills = (
   node: FillsLike | VectorRegion | VectorNode | TextSegment
 ): Pick<ShapeAttributes, 'fills' | 'fillStyleId'> | Pick<TextStyle, 'fills' | 'fillStyleId'> => {
@@ -18,7 +26,7 @@ export const transformFills = (
   }
 
   return {
-    fills: translateFills(node.fills)
+    fills: translateFills(node.fills, imageAspect(node))
   };
 };
 

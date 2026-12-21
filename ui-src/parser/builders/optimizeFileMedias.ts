@@ -1,4 +1,4 @@
-import { type ImageCrop, type ImageVariants, cropGeometry } from '@common/imageCrop';
+import { type ImagePlacement, type ImageVariants, cropGeometry } from '@common/imageCrop';
 import { yieldByTime } from '@common/sleep';
 
 import { flushMessageQueue, sendMessage } from '@ui/context';
@@ -43,7 +43,7 @@ const registerFileMedia = async (
   context: PenpotContext,
   key: string,
   bytes: Uint8Array<ArrayBuffer>,
-  crop: ImageCrop | null
+  crop: ImagePlacement | null
 ): Promise<void> => {
   let image: Awaited<ReturnType<typeof optimizeImage>>;
 
@@ -63,7 +63,7 @@ const registerFileMedia = async (
 
 async function optimizeImage(
   bytes: Uint8Array<ArrayBuffer>,
-  crop: ImageCrop | null
+  crop: ImagePlacement | null
 ): Promise<{
   blob: Blob;
   width: number;

@@ -74,3 +74,19 @@ it('limits the canvas when the image occupies a tiny part of the layer', () => {
   );
   expect(g.width * g.height).toBeLessThanOrEqual(16777216);
 });
+
+it('shares fitted images only when their destination proportions match', () => {
+  vi.stubGlobal('figma', { getImageByHash: vi.fn() });
+  const paint = {
+    type: 'IMAGE',
+    imageHash: 'source',
+    scaleMode: 'FIT',
+    visible: true,
+    opacity: 1
+  } as ImagePaint;
+  const square = translateImageFill(paint, 1);
+  expect(translateImageFill(paint, 1)).toEqual(square);
+  expect(translateImageFill(paint, 2)).not.toEqual(square);
+  expect(translateImageFill({ ...paint, scaleMode: 'FILL' }, 1)).not.toEqual(square);
+  expect(images.size).toBe(1);
+});
