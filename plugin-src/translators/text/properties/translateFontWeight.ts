@@ -13,6 +13,11 @@ const STYLE_WEIGHTS: [string, string][] = [
 export const translateFontWeight = (fontName: FontName | undefined): string => {
   if (!fontName) return '400';
 
+  // Some Figma runtimes expose variable axes on FontName before the plugin typings do.
+  const { variationSettings } = fontName as FontName & { variationSettings?: { wght?: unknown } };
+  const weight = variationSettings?.wght;
+  if (typeof weight === 'number' && weight >= 1 && weight <= 1000) return String(weight);
+
   // Variable fonts prefix the weight in the style name (e.g. 'Display Bold', 'Condensed Light')
   const style = fontName.style?.toLowerCase().replace(/\s/g, '') ?? '';
 
