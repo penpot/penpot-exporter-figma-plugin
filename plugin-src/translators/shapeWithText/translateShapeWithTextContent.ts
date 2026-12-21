@@ -1,5 +1,5 @@
 import type { FillsLike } from '@plugin/transformers/partials';
-import { STYLED_TEXT_SEGMENT_FIELDS, buildTextContent } from '@plugin/translators/text';
+import { buildTextContent, readStyledTextSegments } from '@plugin/translators/text';
 import type { ParagraphMixin, TextSegment } from '@plugin/translators/text/paragraph';
 
 import type { TextAttributes, TextShape } from '@ui/lib/types/shapes/textShape';
@@ -8,7 +8,7 @@ export const translateShapeWithTextContent = (
   node: ShapeWithTextNode,
   forcedLines: string[] = []
 ): TextAttributes & Pick<TextShape, 'growType'> => {
-  const rawSegments = node.text.getStyledTextSegments(STYLED_TEXT_SEGMENT_FIELDS);
+  const rawSegments = readStyledTextSegments(node.text);
   const styledTextSegments = rawSegments.map(normalizeSegment);
 
   const rawCharacters = forcedLines.length > 1 ? forcedLines.join('\n') : node.text.characters;
