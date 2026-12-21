@@ -104,3 +104,19 @@ describe('text segment with undefined properties', () => {
     expect(() => transformTextStyle(node, segment)).not.toThrow();
   });
 });
+
+describe('shared typography', () => {
+  it('keeps the resolved family alongside the font ID and style reference', () => {
+    const segment = createSegment({ textStyleId: 'remote' });
+    expect(transformTextStyle(segment, 'left')).toMatchObject({
+      fontFamily: 'Inter',
+      fontId: 'gfont-inter',
+      textStyleId: 'remote'
+    });
+  });
+
+  it('inherits the family when the segment provides none', () => {
+    const segment = createSegment({ textStyleId: 'remote', fontName: undefined });
+    expect(transformTextStyle(segment, 'left')).not.toHaveProperty('fontFamily');
+  });
+});

@@ -41,6 +41,7 @@ export const transformTextStyle = (
   if (hasTextStyle(segment)) {
     return {
       ...partialTransformTextStyle(segment, textAlign),
+      ...(segment.fontName?.family && { fontFamily: segment.fontName.family }),
       textStyleId: translateTextStyleId(segment.textStyleId)
     };
   }
