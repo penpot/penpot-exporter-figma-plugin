@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { getStyledTextSegments } from '@plugin/translators/text/getStyledTextSegments';
+import { readStyledTextSegments } from '@plugin/translators/text/readStyledTextSegments';
 import { STYLED_TEXT_SEGMENT_FIELDS } from '@plugin/translators/text/styledTextSegmentFields';
 
 const segment = { characters: 'Hi', start: 0, end: 2 } as StyledTextSegment;
@@ -32,11 +32,11 @@ const buildMixedSource = (): {
   return { source: { characters, getStyledTextSegments: fn as never }, fn };
 };
 
-describe('getStyledTextSegments', () => {
+describe('readStyledTextSegments', () => {
   it('returns the segments of the first call untouched', () => {
     const fn = vi.fn().mockReturnValue([segment]);
 
-    const result = getStyledTextSegments({ characters: 'Hi', getStyledTextSegments: fn });
+    const result = readStyledTextSegments({ characters: 'Hi', getStyledTextSegments: fn });
 
     expect(result).toEqual([segment]);
     expect(fn).toHaveBeenCalledTimes(1);
@@ -46,7 +46,7 @@ describe('getStyledTextSegments', () => {
   it('keeps list formatting of readable paragraphs and plain-texts the unreadable one', () => {
     const { source, fn } = buildMixedSource();
 
-    const result = getStyledTextSegments(source);
+    const result = readStyledTextSegments(source);
 
     expect(result).toEqual([
       { characters: 'Title\n', start: 0, end: 6, listOptions: { type: 'NONE' } },
@@ -71,7 +71,7 @@ describe('getStyledTextSegments', () => {
       return [segment];
     });
 
-    getStyledTextSegments({ characters: 'ab\n', getStyledTextSegments: fn as never });
+    readStyledTextSegments({ characters: 'ab\n', getStyledTextSegments: fn as never });
 
     expect(fn.mock.calls.slice(1).map(call => call.slice(1))).toEqual([[0, 3]]);
   });
@@ -81,7 +81,7 @@ describe('getStyledTextSegments', () => {
       throw new Error('boom');
     });
 
-    expect(() => getStyledTextSegments({ characters: 'Hi', getStyledTextSegments: fn })).toThrow(
+    expect(() => readStyledTextSegments({ characters: 'Hi', getStyledTextSegments: fn })).toThrow(
       'boom'
     );
     expect(fn).toHaveBeenCalledTimes(1);
@@ -93,8 +93,8 @@ describe('getStyledTextSegments', () => {
       throw new Error('boom');
     });
 
-    expect(() => getStyledTextSegments({ characters, getStyledTextSegments: fn as never })).toThrow(
-      'boom'
-    );
+    expect(() =>
+      readStyledTextSegments({ characters, getStyledTextSegments: fn as never })
+    ).toThrow('boom');
   });
 });

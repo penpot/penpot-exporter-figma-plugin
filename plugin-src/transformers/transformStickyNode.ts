@@ -7,7 +7,7 @@ import {
   transformSceneNode
 } from '@plugin/transformers/partials';
 import { translateZeroRotation } from '@plugin/translators';
-import { buildTextContent, getStyledTextSegments } from '@plugin/translators/text';
+import { buildTextContent, readStyledTextSegments } from '@plugin/translators/text';
 import type { ParagraphMixin, TextSegment } from '@plugin/translators/text/paragraph';
 import { generateDeterministicUuid } from '@plugin/utils';
 
@@ -107,7 +107,7 @@ const buildBodyChild = (
 ): TextShape | undefined => {
   if (node.text.characters.length === 0) return;
 
-  const segments = getStyledTextSegments(node.text);
+  const segments = readStyledTextSegments(node.text);
   const paragraphMixin: ParagraphMixin & FillsLike = {
     paragraphIndent: node.text.paragraphIndent,
     paragraphSpacing: node.text.paragraphSpacing,

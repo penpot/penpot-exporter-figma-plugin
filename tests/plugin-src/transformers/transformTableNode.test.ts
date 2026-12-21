@@ -23,7 +23,7 @@ vi.mock('@plugin/transformers/partials', () => ({
 }));
 
 vi.mock('@plugin/translators/text', () => ({
-  getStyledTextSegments: (source: Pick<TextNode, 'getStyledTextSegments'>): StyledTextSegment[] =>
+  readStyledTextSegments: (source: Pick<TextNode, 'getStyledTextSegments'>): StyledTextSegment[] =>
     source.getStyledTextSegments([]),
   buildTextContent: (): { type: 'root' } => ({ type: 'root' })
 }));

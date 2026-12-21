@@ -42,7 +42,7 @@ const getParagraphSegments = (
 // Figma throws "Unknown list option" for paragraphs with a list/line type its Plugin API
 // cannot read (e.g. headings). Fall back to reading paragraph by paragraph so only those
 // paragraphs are exported as plain text and real lists elsewhere in the node are kept.
-export const getStyledTextSegments = (source: StyledTextSource): StyledTextSegment[] => {
+export const readStyledTextSegments = (source: StyledTextSource): StyledTextSegment[] => {
   try {
     return source.getStyledTextSegments(STYLED_TEXT_SEGMENT_FIELDS);
   } catch (error) {

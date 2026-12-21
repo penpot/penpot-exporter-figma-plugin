@@ -1,4 +1,4 @@
-import { buildTextContent, getStyledTextSegments } from '@plugin/translators/text';
+import { buildTextContent, readStyledTextSegments } from '@plugin/translators/text';
 import {
   translateGrowType,
   translateHorizontalAlign,
@@ -8,7 +8,7 @@ import {
 import type { TextAttributes, TextShape } from '@ui/lib/types/shapes/textShape';
 
 export const transformText = (node: TextNode): TextAttributes & Pick<TextShape, 'growType'> => {
-  const styledTextSegments = getStyledTextSegments(node);
+  const styledTextSegments = readStyledTextSegments(node);
 
   return {
     characters: node.characters,

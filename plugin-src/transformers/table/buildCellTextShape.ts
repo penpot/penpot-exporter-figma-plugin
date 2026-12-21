@@ -1,6 +1,6 @@
 import { transformChildIds } from '@plugin/transformers/partials';
 import { cellName } from '@plugin/transformers/table/cellName';
-import { buildTextContent, getStyledTextSegments } from '@plugin/translators/text';
+import { buildTextContent, readStyledTextSegments } from '@plugin/translators/text';
 
 import type { TextShape } from '@ui/lib/types/shapes/textShape';
 
@@ -17,7 +17,7 @@ export const buildCellTextShape = (
   cellWidth: number,
   cellHeight: number
 ): TextShape => {
-  const segments = getStyledTextSegments(cell.text);
+  const segments = readStyledTextSegments(cell.text);
   const cellIndex = row * table.numColumns + column;
   const textIndex = table.numRows * table.numColumns + cellIndex;
 
