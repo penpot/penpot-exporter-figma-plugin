@@ -1,3 +1,5 @@
+import { imageKey } from '@common/imageSaturation';
+
 import { imageVariants, images } from '@plugin/libraries';
 
 import type { Fill } from '@ui/lib/types/utils/fill';
@@ -14,7 +16,7 @@ export const translateImageFill = (fill: ImagePaint, aspect?: number): Fill | un
 };
 
 const translateImage = (
-  { imageHash, scaleMode, imageTransform }: ImagePaint,
+  { imageHash, scaleMode, imageTransform, filters }: ImagePaint,
   aspect?: number
 ): PartialImageColor | undefined => {
   if (!imageHash) return;
@@ -28,6 +30,7 @@ const translateImage = (
   let key = imageHash;
   if (scaleMode === 'FIT' && aspect) {
     key += '-fit-' + aspect;
+    key = imageKey(key, filters?.saturation);
     variants[key] = { aspect };
     return { imageHash: key };
   }
@@ -36,10 +39,12 @@ const translateImage = (
     if (imageTransform.every(row => row.every(Number.isFinite)) && a * d !== b * c) {
       key = imageHash + '-crop-' + imageTransform.map(row => row.join('_')).join('_');
       if (aspect) key += '-aspect-' + aspect;
+      key = imageKey(key, filters?.saturation);
       variants[key] = aspect ? { aspect, crop: imageTransform } : imageTransform;
       return { imageHash: key };
     }
   }
+  key = imageKey(key, filters?.saturation);
   variants[key] = null;
   return { imageHash: key };
 };

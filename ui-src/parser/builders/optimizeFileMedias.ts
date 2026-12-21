@@ -1,4 +1,5 @@
 import { type ImagePlacement, type ImageVariants, cropGeometry } from '@common/imageCrop';
+import { saturationFilter } from '@common/imageSaturation';
 import { yieldByTime } from '@common/sleep';
 
 import { flushMessageQueue, sendMessage } from '@ui/context';
@@ -48,7 +49,7 @@ const registerFileMedia = async (
   let image: Awaited<ReturnType<typeof optimizeImage>>;
 
   try {
-    image = await optimizeImage(bytes, crop);
+    image = await optimizeImage(bytes, crop, saturationFilter(key));
   } catch (error) {
     console.warn(`Penpot Exporter: could not process image "${key}"`, error);
     skippedImages.add(key);
@@ -63,7 +64,8 @@ const registerFileMedia = async (
 
 async function optimizeImage(
   bytes: Uint8Array<ArrayBuffer>,
-  crop: ImagePlacement | null
+  crop: ImagePlacement | null,
+  filter?: string
 ): Promise<{
   blob: Blob;
   width: number;
@@ -85,6 +87,7 @@ async function optimizeImage(
     }
 
     if (geometry) context.setTransform(...geometry.matrix);
+    if (filter) context.filter = filter;
     context.drawImage(bitmap, 0, 0);
 
     const blob = await canvas.convertToBlob({ type: IMAGE_FORMAT, quality: IMAGE_QUALITY });
