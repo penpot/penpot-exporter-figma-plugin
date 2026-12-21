@@ -44,7 +44,13 @@ const parseTextStyle = (
   textStyleId?: string
 ): Paragraph | TextNode => {
   let textStyle = text;
-  textStyle.fills = symbolFills(context, text.fillStyleId, text.fills);
+  const fills =
+    symbolFills(context, text.fillStyleId, text.fills) ??
+    symbolFills(context, undefined, text.fills);
+
+  // The file writer serializes an explicit undefined as null.
+  if (fills) textStyle.fills = fills;
+  else delete textStyle.fills;
 
   const libraryStyle = textStyleId ? typographies.get(textStyleId) : undefined;
 
