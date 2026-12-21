@@ -74,6 +74,22 @@ export const transformVectorPaths = (node: VectorNode): PathShape[] => {
     geometry => getParsedCommands(geometry.data) !== undefined
   );
   const hasGeometry = validFillGeometry.length > 0;
+  // Figma keeps the sharp vertices in vectorPaths. Only fillGeometry includes
+  // the rounded contour. Keep the region for its paints and the original path ID.
+  if (
+    !hasStrokes &&
+    regions.length === 1 &&
+    vectorPaths.length === 1 &&
+    vectorPaths[0].windingRule !== 'NONE' &&
+    fillGeometry.length === 1 &&
+    validFillGeometry.length === 1 &&
+    ((typeof node.cornerRadius === 'number' && node.cornerRadius > 0) ||
+      vectorNetwork?.vertices.some(vertex => (vertex.cornerRadius ?? 0) > 0))
+  ) {
+    const rounded = transformVectorPath(node, validFillGeometry[0], regions[0], 0, vectorNetwork);
+    if (rounded) return [rounded];
+  }
+
   let count = 0;
 
   // Cache for vertex extraction to avoid re-parsing same path data
