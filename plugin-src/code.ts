@@ -15,6 +15,7 @@ type ExportMessage = {
     scope: ExportScope;
     libraries: ExternalLibrary[];
     pageIds?: string[];
+    includeReferences?: boolean;
   };
 };
 
@@ -49,7 +50,7 @@ const onMessage: MessageEventHandler = message => {
       const libraries = exportMessage.data?.libraries ?? [];
       const pageIds = exportMessage.data?.pageIds ?? [];
 
-      handleExportMessage(scope, libraries, pageIds);
+      handleExportMessage(scope, libraries, pageIds, exportMessage.data?.includeReferences);
     }
 
     if (message.type === 'cancel') {

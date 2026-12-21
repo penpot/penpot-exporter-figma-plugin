@@ -1,3 +1,4 @@
+import { captureReferences } from '@plugin/captureReferences';
 import { getDocumentPages } from '@plugin/getDocumentPages';
 import {
   clearAllState,
@@ -68,7 +69,8 @@ export const postPluginError = (error: unknown): void => {
 export const handleExportMessage = async (
   scope: ExportScope,
   libraries: ExternalLibrary[],
-  pageIds: string[] = []
+  pageIds: string[] = [],
+  includeReferences = false
 ): Promise<void> => {
   try {
     // Clear all state maps and caches to prevent memory accumulation
@@ -76,7 +78,12 @@ export const handleExportMessage = async (
     resetProgress();
 
     initializeExternalLibraries(libraries);
+    const references =
+      includeReferences && scope === 'current' && figma.editorType === 'figma'
+        ? await captureReferences(figma.currentPage.selection)
+        : undefined;
     const document = await buildDocument(scope, pageIds);
+    if (references) document.references = references;
 
     flushProgress();
 

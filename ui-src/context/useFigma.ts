@@ -28,6 +28,7 @@ const buildUiErrorPayload = (reason: unknown, origin: ErrorOrigin): ErrorPayload
 });
 
 export type FormValues = {
+  includeReferences?: boolean;
   externalLibraries: ExternalLibrary[];
 };
 
@@ -380,7 +381,12 @@ export const useFigma = (): UseFigmaHook => {
       }))
       .filter((lib): lib is ExternalLibrary => lib.uuid !== undefined);
 
-    postMessage('export', { scope: exportScope, libraries, pageIds });
+    postMessage('export', {
+      scope: exportScope,
+      libraries,
+      pageIds,
+      ...(exportScope === 'current' && data.includeReferences ? { includeReferences: true } : {})
+    });
   };
 
   useEffect(() => {

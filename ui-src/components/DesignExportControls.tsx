@@ -17,7 +17,7 @@ const scopeOptions: SegmentedControlOption[] = [
 
 export const DesignExportControls = (): JSX.Element => {
   const { exportScope, exportLibraries, setExportScope } = useFigmaContext();
-  const { reset } = useFormContext<FormValues>();
+  const { reset, register } = useFormContext<FormValues>();
 
   useEffect(() => {
     if (exportLibraries.length > 0) {
@@ -46,6 +46,12 @@ export const DesignExportControls = (): JSX.Element => {
           For large documents, try exporting a single page first to test, then do a full export.
         </Muted>
 
+        {exportScope === 'current' && (
+          <label>
+            <input type="checkbox" {...register('includeReferences')} />
+            Add a PNG reference page for selected frames
+          </label>
+        )}
         {exportScope === 'selection' && <PageSelector />}
       </Stack>
 

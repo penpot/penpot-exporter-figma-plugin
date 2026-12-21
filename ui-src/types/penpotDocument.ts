@@ -4,7 +4,15 @@ import type { Tokens } from '@ui/lib/types/shapes/tokens';
 import type { FillStyle } from '@ui/lib/types/utils/fill';
 import type { ComponentProperty, ComponentRoot } from '@ui/types';
 
+export type FrameReference = {
+  name: string;
+  width: number;
+  height: number;
+  png: Uint8Array<ArrayBuffer>;
+};
+
 export type PenpotDocument = {
+  references?: FrameReference[];
   name: string;
   children?: PenpotPage[];
   components: Record<string, ComponentRoot>;
