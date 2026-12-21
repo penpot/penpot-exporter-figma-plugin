@@ -1,3 +1,5 @@
+import type { ImageVariants } from '@common/imageCrop';
+
 import { clearParsedCache } from '@plugin/transformers/partials/transformVectorPaths';
 import { resetSharedLibrary } from '@plugin/transformers/transformComponentNode';
 
@@ -13,6 +15,7 @@ export const paintStyles: Map<string, PaintStyle | undefined> = new Map();
 export const overrides: Map<string, NodeChangeProperty[]> = new Map();
 // Figma id of a nested instance whose main component was swapped -> swap slot (id of the replaced main child)
 export const swappedInstances: Map<string, Uuid> = new Map();
+export const imageVariants = new Map<string, ImageVariants>();
 export const images: Map<string, Image | null> = new Map();
 export const components: Map<Uuid, ComponentRoot> = new Map();
 export const componentProperties: Map<string, ComponentProperty> = new Map();
@@ -37,6 +40,7 @@ export const clearAllState = (): void => {
   overrides.clear();
   swappedInstances.clear();
   images.clear();
+  imageVariants.clear();
   components.clear();
   componentProperties.clear();
   variantProperties.clear();

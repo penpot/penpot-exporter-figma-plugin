@@ -1,3 +1,4 @@
+import { type ImageCrop, type ImageVariants, cropGeometry } from '@common/imageCrop';
 import { yieldByTime } from '@common/sleep';
 
 import { flushMessageQueue, sendMessage } from '@ui/context';
@@ -10,7 +11,8 @@ const IMAGE_QUALITY = 0.8;
 export const optimizeFileMedias = async (
   context: PenpotContext,
   imagesToOptimize: [string, Uint8Array<ArrayBuffer>][],
-  currentAsset: number
+  currentAsset: number,
+  variants: Record<string, ImageVariants> = {}
 ): Promise<void> => {
   if (imagesToOptimize.length === 0) return;
 
@@ -18,7 +20,10 @@ export const optimizeFileMedias = async (
 
   for (const [key, bytes] of imagesToOptimize) {
     if (bytes) {
-      await registerFileMedia(context, key, bytes);
+      for (const [variant, crop] of Object.entries(variants[key] ?? { [key]: null })) {
+        await registerFileMedia(context, variant, bytes, crop);
+        await yieldByTime();
+      }
     }
 
     sendMessage({
@@ -37,12 +42,13 @@ export const optimizeFileMedias = async (
 const registerFileMedia = async (
   context: PenpotContext,
   key: string,
-  bytes: Uint8Array<ArrayBuffer>
+  bytes: Uint8Array<ArrayBuffer>,
+  crop: ImageCrop | null
 ): Promise<void> => {
   let image: Awaited<ReturnType<typeof optimizeImage>>;
 
   try {
-    image = await optimizeImage(bytes);
+    image = await optimizeImage(bytes, crop);
   } catch (error) {
     console.warn(`Penpot Exporter: could not process image "${key}"`, error);
     skippedImages.add(key);
@@ -55,7 +61,10 @@ const registerFileMedia = async (
   );
 };
 
-async function optimizeImage(bytes: Uint8Array<ArrayBuffer>): Promise<{
+async function optimizeImage(
+  bytes: Uint8Array<ArrayBuffer>,
+  crop: ImageCrop | null
+): Promise<{
   blob: Blob;
   width: number;
   height: number;
@@ -66,21 +75,24 @@ async function optimizeImage(bytes: Uint8Array<ArrayBuffer>): Promise<{
   const bitmap = await createImageBitmap(new Blob([bytes]));
 
   try {
-    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const geometry = crop ? cropGeometry(crop, bitmap.width, bitmap.height) : undefined;
+    const { width, height } = geometry ?? bitmap;
+    const canvas = new OffscreenCanvas(width, height);
     const context = canvas.getContext('2d');
 
     if (!context) {
       throw new Error('Could not create canvas context');
     }
 
+    if (geometry) context.setTransform(...geometry.matrix);
     context.drawImage(bitmap, 0, 0);
 
     const blob = await canvas.convertToBlob({ type: IMAGE_FORMAT, quality: IMAGE_QUALITY });
 
     return {
       blob,
-      width: bitmap.width,
-      height: bitmap.height
+      width,
+      height
     };
   } finally {
     bitmap.close();

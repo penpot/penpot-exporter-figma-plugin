@@ -29,7 +29,7 @@ export const buildAssets = async (
 
   await yieldByTime(undefined, true);
 
-  await optimizeFileMedias(context, imagesToOptimize, 1);
+  await optimizeFileMedias(context, imagesToOptimize, 1, document.imageVariants);
   await registerColorLibraries(context, paintStylesToRegister, imagesToOptimize.length + 1);
   await registerTypographyLibraries(
     context,

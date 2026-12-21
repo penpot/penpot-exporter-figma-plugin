@@ -5,6 +5,7 @@ import {
   components,
   degradedLayers,
   externalLibraries,
+  imageVariants,
   missingFonts,
   missingPageIds
 } from '@plugin/libraries';
@@ -35,6 +36,7 @@ export const transformDocumentNode = async (
   return {
     name: node.name,
     children,
+    imageVariants: toObject(imageVariants),
     paintStyles,
     textStyles,
     tokens,
