@@ -42,3 +42,18 @@ describe('translateFontWeight', () => {
     expect(translateFontWeight(fontName('Display'))).toBe('400');
   });
 });
+
+describe('variable font weight', () => {
+  it.each([510, 590, 760, 437.5])('preserves an explicit weight of %s', weight => {
+    const variable = { ...fontName('Medium'), variationSettings: { wght: weight, wdth: 75 } };
+    expect(translateFontWeight(variable)).toBe(String(weight));
+  });
+
+  it.each([undefined, 0, -5, 1001, NaN, Infinity, '400'])(
+    'falls back to the named style for %s',
+    weight => {
+      const variable = { ...fontName('Bold'), variationSettings: { wght: weight } };
+      expect(translateFontWeight(variable)).toBe('700');
+    }
+  );
+});
