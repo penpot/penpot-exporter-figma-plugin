@@ -18,7 +18,9 @@ import { translateCommands } from '@plugin/translators/vectors';
 
 import type { PathShape } from '@ui/lib/types/shapes/pathShape';
 
-export const transformPathNode = (node: StarNode | PolygonNode): PathShape | undefined => {
+type PathNode = StarNode | PolygonNode | BooleanOperationNode;
+
+export const transformPathNode = (node: PathNode): PathShape | undefined => {
   const content = translatePathNode(node);
 
   if (!content) {
@@ -29,6 +31,9 @@ export const transformPathNode = (node: StarNode | PolygonNode): PathShape | und
     type: 'path',
     name: node.name,
     content,
+    ...(node.type === 'BOOLEAN_OPERATION' && node.fillGeometry[0].windingRule === 'EVENODD'
+      ? { svgAttrs: { fillRule: 'evenodd' as const } }
+      : {}),
     ...transformIds(node),
     ...transformFills(node),
     ...transformStrokes(node),
@@ -38,13 +43,13 @@ export const transformPathNode = (node: StarNode | PolygonNode): PathShape | und
     ...transformProportion(node),
     ...transformRotation(node),
     ...transformLayoutAttributes(node),
-    ...transformConstraints(node),
+    ...('constraints' in node ? transformConstraints(node) : {}),
     ...transformVariableConsumptionMap(node),
     ...transformOverrides(node)
   };
 };
 
-const translatePathNode = (node: StarNode | PolygonNode): string | undefined => {
+const translatePathNode = (node: PathNode): string | undefined => {
   const pathData = node.fillGeometry[0]?.data;
 
   if (!pathData) {
