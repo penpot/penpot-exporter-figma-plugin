@@ -6,3 +6,7 @@ export type Blur = {
   value: number;
   hidden: boolean;
 };
+
+export type BackgroundBlur = Omit<Blur, 'type'> & {
+  type: 'background-blur';
+};

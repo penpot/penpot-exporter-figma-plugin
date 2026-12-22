@@ -1,10 +1,18 @@
-import { translateBlurEffects, translateShadowEffects } from '@plugin/translators';
+import {
+  translateBackgroundBlur,
+  translateBlurEffects,
+  translateShadowEffects
+} from '@plugin/translators';
 
 import type { ShapeAttributes } from '@ui/lib/types/shapes/shape';
 
-export const transformEffects = (node: BlendMixin): Pick<ShapeAttributes, 'shadow' | 'blur'> => {
+export const transformEffects = ({
+  effects
+}: Pick<BlendMixin, 'effects'>): Pick<ShapeAttributes, 'shadow' | 'blur' | 'backgroundBlur'> => {
+  const backgroundBlur = translateBackgroundBlur(effects);
   return {
-    shadow: translateShadowEffects(node.effects),
-    blur: translateBlurEffects(node.effects)
+    ...(backgroundBlur && { backgroundBlur }),
+    shadow: translateShadowEffects(effects),
+    blur: translateBlurEffects(effects)
   };
 };
